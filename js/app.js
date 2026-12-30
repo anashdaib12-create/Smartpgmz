@@ -36,7 +36,7 @@ function draw() {
 function piece(p, pos) {
   const e = document.createElement('div');
   e.className = `pc ${p.shape} p${pos}`;
-  e.style.cssText = `--jx:${rnd(-3, 4).toFixed(1)}vw;--jy:${rnd(-4, 4).toFixed(1)}vh;--r:${rnd(3, 9).toFixed(1)}deg;z-index:${pos}`;
+  e.style.cssText = `--jx:${rnd(-3, 2).toFixed(1)}cqw;--jy:${rnd(-2, 4).toFixed(1)}cqh;--r:${rnd(3, 9).toFixed(1)}deg;z-index:${pos}`;
   const i = new Image(); i.alt = ''; i.decoding = 'async'; i.src = pic(p, Math.random() < .5 ? 'a' : 'b', small.matches ? '-s' : '');
   e.append(i); stage.append(e);
   return { p, e, i, pos };
@@ -60,8 +60,6 @@ deck.push(first, second, ...shuffle(P.filter(p => p !== first && p !== second)))
 [3, 2, 1, 0].forEach(n => lane.push(piece(draw(), n))); label(); run();
 new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }).observe(stage);
 document.addEventListener('visibilitychange', run);
-const pb = $('#heroPause'); const mark = () => { pb.classList.toggle('paused', paused); pb.setAttribute('aria-label', paused ? 'Play the product animation' : 'Pause the product animation'); }; mark();
-pb.onclick = () => { paused = !paused; mark(); run(); if (!paused) step(); };
 now.onclick = () => open(now.dataset.id);
 
 /* categories ------------------------------------------------------ */
@@ -69,8 +67,7 @@ const catArt = { /* picture, laptop position, phone position */
   playstation: [['box/pulse-a-s', 'width:80%;left:4%;bottom:13%', 'width:108px;right:74px;top:13px'], ['box/bo6-b-s', 'width:38%;right:19%;bottom:4%', 'width:62px;right:14px;top:16px']],
   mice: [['gear/mouse', 'height:92%;left:33%;bottom:-24%;rotate:16deg', 'height:190px;right:40px;top:-26px;rotate:28deg']],
   keyboards: [['gear/keyboard', 'width:135%;left:16%;bottom:13%;rotate:-13deg', 'width:230px;right:-72px;top:20px;rotate:-8deg']],
-  audio: [['box/mic-a-s', 'height:60%;left:26%;bottom:5%', 'height:128px;right:36px;top:8px']],
-  tech: [['box/charger-a', 'width:210%;left:18%;bottom:25%;rotate:-13deg', 'width:290px;right:-128px;top:42px;rotate:-7deg']]
+  audio: [['box/mic-a-s', 'height:60%;left:26%;bottom:5%', 'height:128px;right:36px;top:8px']]
 };
 const narrow = matchMedia('(max-width:1000px)');
 $('#cats').innerHTML = C.map(c => `<button class="cat" data-go="${c.id}">${catArt[c.id].map(([s]) => `<img src="images/${s}.webp" alt="" loading="lazy">`).join('')}<h3>${c.name}</h3><span>${c.line}</span></button>`).join('');
@@ -78,7 +75,7 @@ const layCats = () => C.forEach(c => $$(`.cat[data-go=${c.id}] img`).forEach((im
 layCats(); narrow.addEventListener('change', layCats);
 
 /* shop ------------------------------------------------------------ */
-const groups = { all: P.map(p => p.category), gaming: ['mice', 'keyboards'], accessories: ['audio', 'tech'] };
+const groups = { all: P.map(p => p.category), gaming: ['mice', 'keyboards'] };
 const chips = [['all', 'All products'], ['gaming', 'Gaming'], ...C.map(c => [c.id, c.name]), ['accessories', 'Accessories']];
 $('#chips').innerHTML = chips.map(([id, n]) => `<button data-f="${id}" aria-pressed="false">${n}</button>`).join('');
 const card = (p, i, last) => `<article class="card ${p.shape} ${p.art} g-${p.ground} ${last ? 'last' : ''} in" data-id="${p.id}">
@@ -89,9 +86,13 @@ const card = (p, i, last) => `<article class="card ${p.shape} ${p.art} g-${p.gro
     <div class="pay"><div>${was(p)}${cost(p)}</div>${buy(p, '', p.price ? 'Buy on WhatsApp' : 'Ask on WhatsApp')}</div></div></article>`;
 const grid = $('#grid');
 function filter(id) {
-  const set = groups[id] || [id], list = P.filter(p => set.includes(p.category));
+  const set = groups[id] || [id], list = P.filter(p => id === 'accessories' ? p.accessory : set.includes(p.category));
   const units = list.reduce((n, p) => n + (p.shape !== 'tall' && p.art !== 'pulse' ? 2 : 1), 0);
   grid.innerHTML = list.map((p, i) => card(p, i, units % 2 && i === list.length - 1)).join('');
+  /* laptop: widen the last cards so no row ends with a hole */
+  const rest = (4 - units % 4) % 4, end = $$('.card', grid).slice(-2), wide = c => c.matches('.wide:not(.pulse)') ? 2 : 1;
+  if (rest === 2 && end.length > 1 && end.every(c => wide(c) === 1)) end.forEach(c => c.style.setProperty('--c', 2));
+  else if (rest) end.at(-1).style.setProperty('--c', wide(end.at(-1)) + rest);
   $('#count').textContent = `${list.length} ${list.length === 1 ? 'product' : 'products'}`;
   $$('#chips button').forEach(b => { const on = b.dataset.f === id; b.setAttribute('aria-pressed', on); if (on) { const r = $('#chips'); r.scrollTo({ left: b.offsetLeft - r.offsetLeft - 20, behavior: calm ? 'auto' : 'smooth' }); } });
 }
@@ -105,10 +106,24 @@ if (hover) grid.addEventListener('pointerover', e => {
 });
 else grid.addEventListener('pointerdown', e => { const c = e.target.closest('.card'); if (c) warm(by(c.dataset.id)); });
 
+/* travel to a section. The target is measured on every frame, so it still
+   lands in the right place when the product list changes height */
+let trip = 0;
+function travel(to) {
+  const el = to === 'shop' ? $('#shopT') : $('#' + to), gap = to === 'shop' ? 22 : 0;
+  const goal = () => to === 'home' ? 0 : Math.min(el.getBoundingClientRect().top + scrollY - $('#top').offsetHeight - gap, document.documentElement.scrollHeight - innerHeight);
+  const jump = y => scrollTo({ top: y, behavior: 'instant' }), me = ++trip, from = scrollY, t0 = performance.now();
+  if (calm) return jump(goal());
+  const far = Math.min(900, 420 + Math.abs(goal() - from) * .12);
+  const go = t => { if (me !== trip) return; const k = Math.min(1, Math.max(0, (t - t0) / far)), s = 1 - (1 - k) ** 3; jump(from + (goal() - from) * s); if (k < 1) requestAnimationFrame(go); };
+  requestAnimationFrame(go);
+}
+['wheel', 'touchstart'].forEach(n => addEventListener(n, () => trip++, { passive: true }));
 document.addEventListener('click', e => {
-  const g = e.target.closest('[data-go]'); if (!g) return;
-  filter(g.dataset.go); menu(false);
-  if (g.tagName !== 'A') $('#shop').scrollIntoView();
+  const g = e.target.closest('[data-go],a[href^="#"]'); if (!g) return;
+  e.preventDefault(); menu(false);
+  if (g.dataset.go) filter(g.dataset.go);
+  travel(g.dataset.go ? 'shop' : g.getAttribute('href').slice(1));
 });
 
 /* deals ----------------------------------------------------------- */
@@ -121,13 +136,12 @@ $('#dealStage').onclick = e => { const b = e.target.closest('[data-open]'); if (
 
 /* desk ------------------------------------------------------------ */
 const gear = [ /* width %, centre x %, centre y %: laptop then phone */
-  ['razer-huntsman-mini', 'keyboard', 'The Huntsman Mini keyboard', [41, -23, -6], [88, 0, -13]],
-  ['razer-cobra', 'mouse', 'The Cobra mouse', [9.4, 9, -7], [19, 27, 14], [, '119.6 mm']],
-  ['pulse-explore', 'earbuds', 'The Pulse Explore earbuds', [11, 34, -25], [28, -30, -36]],
-  ['ps5-hd-camera', 'camera', 'The PS5 HD Camera', [17, 34, 9], [42, 22, -36.5]],
-  ['smart-pioneers-sp-bc-2420', 'charger', 'The SP-BC-2420 charger panel', [38, -24.5, 32], [88, 0, 38], ['270 mm']]
+  ['razer-huntsman-mini', 'keyboard', 'The Huntsman Mini keyboard', [42, -22, 4], [88, 0, -6]],
+  ['razer-cobra', 'mouse', 'The Cobra mouse', [10.5, 10, -1], [21, 25, 27], [, '119.6 mm']],
+  ['pulse-explore', 'earbuds', 'The Pulse Explore earbuds', [11.5, 34, -24], [28, -30, -34]],
+  ['ps5-hd-camera', 'camera', 'The PS5 HD Camera', [18, 34, 16], [42, 22, -35]]
 ];
-$('#desk').innerHTML = gear.map(([id, f, alt, , , dim]) => { const p = by(id); return `<button class="gear" data-open="${id}" data-f="${f}"><img src="images/${f === 'charger' ? 'box/charger-a' : 'gear/' + f}.webp" alt="${alt}" loading="lazy">${dim?.[0] ? `<span class="dim h"><u>${dim[0]}</u></span>` : ''}${dim?.[1] ? `<span class="dim v"><u>${dim[1]}</u></span>` : ''}<span class="cap">${p.short}<em>${plain(p)}</em></span></button>`; }).join('');
+$('#desk').innerHTML = gear.map(([id, f, alt, , , dim]) => { const p = by(id); return `<button class="gear" data-open="${id}" data-f="${f}"><img src="images/gear/${f}.webp" alt="${alt}" loading="lazy">${dim?.[0] ? `<span class="dim h"><u>${dim[0]}</u></span>` : ''}${dim?.[1] ? `<span class="dim v"><u>${dim[1]}</u></span>` : ''}<span class="cap">${p.short}<em>${plain(p)}</em></span></button>`; }).join('');
 const lay = () => gear.forEach(([, f, , d, m]) => { const [w, x, y] = small.matches ? m : d, e = $(`.gear[data-f=${f}]`); e.style.cssText = `width:calc(var(--w)*${w / 100});left:calc(50% + var(--w)*${x / 100});top:${50 + y}%`; });
 lay(); small.addEventListener('change', lay);
 $('#desk').onclick = e => { const b = e.target.closest('[data-open]'); if (b) open(b.dataset.open, b); };
@@ -162,7 +176,7 @@ function open(id, from) {
 }
 function spin(el, p) {
   const r = el.getBoundingClientRect(), [w, h, d] = p.box.d;
-  const u = Math.min(r.width * .8 / (w * .9 + d * .5), r.height * .78 / (h + d * .22));
+  const u = Math.min(r.width * .8 / (w * .9 + d * .5), r.height * .7 / (h + d * .22));
   el.insertAdjacentHTML('afterbegin', solid(p, u));
   const b = $('.b3', el); let ry = calm ? -26 : 34, rx = -8, ty = p.art === 'basilisk' ? 28 : -28, tx = -8, on = null;
   const set = () => { b.style.setProperty('--ry', ry.toFixed(2) + 'deg'); b.style.setProperty('--rx', rx.toFixed(2) + 'deg'); };
