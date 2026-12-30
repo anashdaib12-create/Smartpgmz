@@ -19,7 +19,7 @@ window.CATEGORIES = [
 window.PRODUCTS = [
   {
     id: 'razer-cobra', name: 'Razer Cobra Gaming Mouse', short: 'Razer Cobra', category: 'mice',
-    price: 159, ref: 189,
+    price: 135, ref: 155,
     line: 'A 58 g wired mouse for quick, light swipes.',
     text: 'The wired Razer Cobra keeps things small and light: 58 g, an 8500 DPI optical sensor and third-generation optical switches, with a green underglow you can recolour in Razer Synapse.',
     key: ['58 g', '8500 DPI', 'Wired'],

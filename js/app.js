@@ -79,7 +79,7 @@ const groups = { all: P.map(p => p.category), gaming: ['mice', 'keyboards'] };
 const chips = [['all', 'All products'], ['gaming', 'Gaming'], ...C.map(c => [c.id, c.name]), ['accessories', 'Accessories']];
 $('#chips').innerHTML = chips.map(([id, n]) => `<button data-f="${id}" aria-pressed="false">${n}</button>`).join('');
 const card = (p, i, last) => `<article class="card ${p.shape} ${p.art} g-${p.ground} ${last ? 'last' : ''} in" data-id="${p.id}">
-  <div class="shot"><div class="badge">${off(p) ? `<span class="tag"><b>SALE</b>−${off(p)}%</span>` : ''}</div>
+  <div class="shot"><div class="badge">${off(p) ? `<span class="tag"><b>SALE</b>${off(p)}% OFF</span>` : ''}</div>
     <img class="main" src="${pic(p)}" alt="${p.name}, photo of the ${p.box ? 'box' : 'front panel'}" ${i > 1 ? 'loading="lazy"' : ''} decoding="async">
     <div class="peek">${p.key.map(k => `<span>${k}</span>`).join('')}</div></div>
   <div class="body"><h3 style="display:contents"><button class="nm">${p.name}</button></h3><p>${p.line}</p>
@@ -165,7 +165,7 @@ function open(id, from) {
   <div class="view g-${p.ground}"><div class="slides">${p.box ? '<div class="sl spin on" role="img" aria-label="3D view of the box. Drag, or use the arrow keys, to turn it." tabindex="0"><p class="hint">Drag to turn the box</p></div>' : ''}${p.photos.map((f, i) => `<div class="sl ${!p.box && !i ? 'on' : ''}"><img src="images/faces/${f}.webp" alt="${p.name}, photo ${i + 1}"></div>`).join('')}</div>
   ${n > 1 ? `<div class="thumbs">${p.box ? '<button aria-label="3D view">3D</button>' : ''}${p.photos.map((f, i) => `<button aria-label="Photo ${i + 1}"><img src="images/faces/${f}-t.webp" alt=""></button>`).join('')}</div>` : ''}</div>
   <div class="info"><h2 id="pdName">${p.name}</h2><p class="desc">${p.text}</p>
-  <div class="cost">${cost(p)}${was(p)}${d ? `<span class="tag"><b>SALE</b>−${d}%</span>` : ''}</div>${d ? `<p class="fine">Crossed out: Saudi market price found on ${S.pricesChecked}.</p>` : ''}
+  <div class="cost">${cost(p)}${was(p)}${d ? `<span class="tag"><b>SALE</b>${d}% OFF</span>` : ''}</div>${d ? `<p class="fine">Crossed out: Saudi market price found on ${S.pricesChecked}.</p>` : ''}
   <dl>${p.specs.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><div class="order">${buy(p, 'big', p.price ? 'Buy on WhatsApp' : 'Ask on WhatsApp')}</div></div>`;
   pd.classList.remove('bye'); if (!pd.open) pd.showModal(); document.body.classList.add('lock');
   const T = $$('.thumbs button', pin), L = $$('.sl', pin);
