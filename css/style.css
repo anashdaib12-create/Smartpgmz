@@ -27,7 +27,7 @@ s{font:500 16px/1.2 Grotesk;color:var(--soft);white-space:nowrap}
 .tag{display:inline-flex;gap:7px;background:var(--gold);color:var(--ink);font:700 14px/28px Grotesk;border-radius:4px;overflow:hidden;white-space:nowrap;padding:0 9px}.tag b{font-weight:700}
 
 .top{position:fixed;inset:0 0 auto;z-index:40;display:flex;align-items:stretch;height:60px;background:#080808f2;color:#fff;padding-right:var(--pad)}
-.logo{font:800 29px/1 Spartan,sans-serif;letter-spacing:-.05em;color:#fff}
+.logo{font:800 29px/1 Spartan,sans-serif;letter-spacing:-.05em;color:#fff;white-space:nowrap}
 .top .logo{display:flex;align-items:center;padding:5px 20px 0 var(--pad)}
 .nav{display:flex;align-items:center;margin-left:auto;font-size:15px;font-weight:650}
 .nav a{padding:12px 13px;color:#cfcac2;transition:color .2s}.nav a:hover{color:#fff}.nav a.on{color:#fff;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:3px;text-underline-offset:9px}.nav .nav-wa{display:none}

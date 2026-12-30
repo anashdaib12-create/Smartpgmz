@@ -11,7 +11,7 @@ const was = p => off(p) ? `<s aria-label="Market price SAR ${p.ref}">SAR ${p.ref
 const cost = p => p.price ? sar(p.price) : '<span class="ask">Ask for the price</span>';
 const plain = p => p.price ? `SAR ${p.price}` : 'Ask for the price';
 const wa = p => `https://wa.me/${S.whatsapp}` + (p ? `?text=${encodeURIComponent(`سلام عليكم مهتم في شراء هذه القطعة (${p.name})`)}` : '');
-const buy = (p, cls = '', label = 'Buy on WhatsApp') => `<a class="btn go buy ${cls}" href="${wa(p)}" target="_blank" rel="noopener" aria-label="${label}: ${p.name}"><svg class="wa"><use href="#wa"/></svg>${label}</a>`;
+const buy = (p, cls = '', label = 'Order now') => `<a class="btn go buy ${cls}" href="${wa(p)}" target="_blank" rel="noopener" aria-label="${label}: ${p.name}"><svg class="wa"><use href="#wa"/></svg>${label}</a>`;
 const pic = (p, v = 'a', s = '-s') => `images/box/${p.art}-${p.box ? v : 'a'}${s}.webp`;
 const best = P.reduce((a, b) => off(b) > off(a) ? b : a);
 
@@ -83,7 +83,7 @@ const card = (p, i, last) => `<article class="card ${p.shape} ${p.art} g-${p.gro
     <img class="main" src="${pic(p)}" alt="${p.name}, photo of the ${p.box ? 'box' : 'front panel'}" ${i > 1 ? 'loading="lazy"' : ''} decoding="async">
     <div class="peek">${p.key.map(k => `<span>${k}</span>`).join('')}</div></div>
   <div class="body"><h3 style="display:contents"><button class="nm">${p.name}</button></h3><p>${p.line}</p>
-    <div class="pay"><div>${was(p)}${cost(p)}</div>${buy(p, '', p.price ? 'Buy on WhatsApp' : 'Ask on WhatsApp')}</div></div></article>`;
+    <div class="pay"><div>${was(p)}${cost(p)}</div>${buy(p, '', p.price ? 'Order now' : 'Ask on WhatsApp')}</div></div></article>`;
 const grid = $('#grid');
 function filter(id) {
   const set = groups[id] || [id], list = P.filter(p => id === 'accessories' ? p.accessory : set.includes(p.category));
@@ -166,7 +166,7 @@ function open(id, from) {
   ${n > 1 ? `<div class="thumbs">${p.box ? '<button aria-label="3D view">3D</button>' : ''}${p.photos.map((f, i) => `<button aria-label="Photo ${i + 1}"><img src="images/faces/${f}-t.webp" alt=""></button>`).join('')}</div>` : ''}</div>
   <div class="info"><h2 id="pdName">${p.name}</h2><p class="desc">${p.text}</p>
   <div class="cost">${cost(p)}${was(p)}${d ? `<span class="tag">${d}% OFF</span>` : ''}</div>${d ? `<p class="fine">Crossed out: Saudi market price found on ${S.pricesChecked}.</p>` : ''}
-  <dl>${p.specs.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><div class="order">${buy(p, 'big', p.price ? 'Buy on WhatsApp' : 'Ask on WhatsApp')}</div></div>`;
+  <dl>${p.specs.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><div class="order">${buy(p, 'big', p.price ? 'Order now' : 'Ask on WhatsApp')}</div></div>`;
   pd.classList.remove('bye'); if (!pd.open) pd.showModal(); document.body.classList.add('lock');
   const T = $$('.thumbs button', pin), L = $$('.sl', pin);
   const show = i => { L.forEach((l, k) => l.classList.toggle('on', k === i)); T.forEach((t, k) => t.setAttribute('aria-pressed', k === i)); };
