@@ -165,7 +165,7 @@ function open(id, from) {
   <div class="view g-${p.ground}"><div class="slides">${p.box ? '<div class="sl spin on" role="img" aria-label="3D view of the box. Drag, or use the arrow keys, to turn it." tabindex="0"><p class="hint">Drag to turn the box</p></div>' : ''}${p.photos.map((f, i) => `<div class="sl ${!p.box && !i ? 'on' : ''}"><img src="images/faces/${f}.webp" alt="${p.name}, photo ${i + 1}"></div>`).join('')}</div>
   ${n > 1 ? `<div class="thumbs">${p.box ? '<button aria-label="3D view">3D</button>' : ''}${p.photos.map((f, i) => `<button aria-label="Photo ${i + 1}"><img src="images/faces/${f}-t.webp" alt=""></button>`).join('')}</div>` : ''}</div>
   <div class="info"><h2 id="pdName">${p.name}</h2><p class="desc">${p.text}</p>
-  <div class="cost">${cost(p)}${was(p)}${d ? `<span class="tag"><b>SALE</b>${d}% OFF</span>` : ''}</div>${d ? `<p class="fine">Crossed out: Saudi market price found on ${S.pricesChecked}.</p>` : ''}
+  <div class="cost">${cost(p)}${was(p)}${d ? `<span class="tag">${d}% OFF</span>` : ''}</div>${d ? `<p class="fine">Crossed out: Saudi market price found on ${S.pricesChecked}.</p>` : ''}
   <dl>${p.specs.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><div class="order">${buy(p, 'big', p.price ? 'Buy on WhatsApp' : 'Ask on WhatsApp')}</div></div>`;
   pd.classList.remove('bye'); if (!pd.open) pd.showModal(); document.body.classList.add('lock');
   const T = $$('.thumbs button', pin), L = $$('.sl', pin);
