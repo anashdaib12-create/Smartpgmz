@@ -7,7 +7,7 @@
           badge and no percentage are shown.
    The discount percentage is calculated from the two numbers.
 ------------------------------------------------------------------- */
-window.STORE = { name: 'Smart Gamers', whatsapp: '966564873969', phone: '+966 56 487 3969', pricesChecked: '30 December 2026' };
+window.STORE = { name: 'Smart Gamers', whatsapp: '971561628677', phone: '+971 56 162 8677', pricesChecked: '30 December 2026' };
 
 window.CATEGORIES = [
   { id: 'playstation', name: 'PlayStation',              line: 'For your PS5' },
